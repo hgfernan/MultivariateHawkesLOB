@@ -87,6 +87,9 @@ class LobDataConverter:
         self.prefix_path = prefix_path
         self.subdirectory = subdirectory
 
+        print(f'__init__: {self.prefix_path=}')
+        print(f'__init__: {self.subdirectory=}')
+
     def get_changes_orderbook_df(
         self,
         timestamp_snapshot: int,
@@ -164,7 +167,19 @@ class LobDataConverter:
         return int(filename.split(".")[0].split("_")[1])
 
     def get_file_timestamp_for_processed_file(self, filename: str) -> int:
-        return int(filename.split(".")[0].split("_")[2])
+        # print(f'get_file_timestamp_for_processed_file: {filename=}')
+
+        # fields = filename.split(".")
+        # print(f'get_file_timestamp_for_processed_file: first {fields=}')
+
+        # fields = fields[0].split("_")
+        # print(f'get_file_timestamp_for_processed_file: second {fields=}')
+
+        # timestamp = int(fields[1])
+
+        # return timestamp
+        # return int(filename.split(".")[0].split("_")[2])
+        return int(filename.split(".")[0].split("_")[1])
 
     def get_orderbook_changes_filename(self, prefix_path: str, timestamp: int, is_interrupted: bool) -> str:
         prefix = os.path.join(prefix_path, "orderbook_changes_")
@@ -184,22 +199,35 @@ class LobDataConverter:
         return final_snapshot_row
 
     def get_files(self, directory: str) -> List[str]:
-        return [f for f in os.listdir(directory) if os.path.isfile(os.path.join(directory, f))]
+        print(f'get_files: {directory=}')
+        file_list = os.listdir(directory)
+        print(f'get_files: {file_list=}')
+
+        return [f for f in file_list if os.path.isfile(os.path.join(directory, f))]
 
     def get_timestamp_of_already_processed_files(self, directory: str) -> List[int]:
         files = self.get_files(directory)
         return [self.get_file_timestamp_for_processed_file(f) for f in files]
 
     def get_json_files_to_process(self, main_directory: str, processed_directory: str) -> List[str]:
+        print(f'get_json_files_to_process: {main_directory=} {processed_directory=}')
+
         already_processed_timestamps = self.get_timestamp_of_already_processed_files(processed_directory)
         files = self.get_files(main_directory)
+        print(f'get_json_files_to_process: {files=}')
         return [f for f in files if self.get_file_timestamp(f) not in already_processed_timestamps]
 
     def convert_files(self):
         full_path_subdirectory_orderbook_changes = os.path.join(self.prefix_path, self.subdirectory)
-        for filename in self.get_json_files_to_process(self.prefix_path, full_path_subdirectory_orderbook_changes):
+        print(f'convert_files: {full_path_subdirectory_orderbook_changes=}')
+
+        filenames = self.get_json_files_to_process(self.prefix_path, full_path_subdirectory_orderbook_changes)
+
+        print(f'convert_files: {filenames=}')
+
+        for filename in filenames:
             try:
-                print(filename)
+                print(f'convert_files: {filename=}')
 
                 timestamp = self.get_file_timestamp(filename)
                 is_interrupted = self.is_data_collection_in_file_interrupted(filename)

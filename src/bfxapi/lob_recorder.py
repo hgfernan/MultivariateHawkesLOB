@@ -2,6 +2,7 @@
 
 import json
 import os
+import time # time()
 import zlib
 from collections import OrderedDict
 from copy import deepcopy
@@ -109,6 +110,8 @@ class LobRecorder():
         if not os.path.exists(f"{self.saving_path}"):
             os.makedirs(f"{self.saving_path}")
 
+        self.latest_info = time.time()
+
         self._init_client_events()
 
     def _init_client_events(self):
@@ -154,6 +157,16 @@ class LobRecorder():
                 "a": [data.amount],
                 "c": [data.count],
             }
+
+        orderbook_len = len(self.timestamp_orderbook_update_map)
+        # if (orderbook_len % 1000) == 0:
+        #     print(f'Number of timestamps: {orderbook_len}')
+        curr_time = time.time()
+        if (curr_time - self.latest_info) >= 20:
+            print(f'Number of timestamps: {orderbook_len}')
+
+            self.latest_info = curr_time
+
         if timestamp >= self.ending_timestamp:
             self.timestamp_orderbook_update_map[-1] = deepcopy(self.order_book._OrderBook__order_book)
 
